@@ -1,14 +1,6 @@
 # superscraper
 Scraper de precios de supermercados para Igualada (y alrededores).
 
-## Cómo funciona
-
-Cada supermercado expone sus productos de forma diferente. DIA usa un renderizado SSR con Next.js: la respuesta HTML ya contiene los productos, por lo que basta con hacer una petición GET y parsear el DOM con BeautifulSoup. Consum, en cambio, es una SPA Angular que consume una API REST JSON interna (`/api/rest/V1.0/catalog/product?q=...`).
-
-El obstáculo principal es la detección de bots. DIA usa Akamai Bot Manager, que bloquea clientes HTTP estándar inspeccionando el fingerprint TLS de la conexión. Para evitarlo, se usa `curl_cffi`, una librería que envuelve libcurl con soporte para impersonar el fingerprint TLS de Chrome real (`impersonate="chrome110"`), haciendo que la petición sea indistinguible de un navegador.
-
-El resultado de cada scraper es un dict normalizado con `name`, `price` y `price_per_kg`.
-
 ## Instalación
 
 Requiere Python 3.10+.
@@ -19,32 +11,36 @@ cd superscraper
 setup.bat
 ```
 
-`setup.bat` crea el entorno virtual e instala las dependencias automáticamente. Para hacerlo manualmente:
-
-```bash
-python -m venv venv
-venv\Scripts\pip install -r requirements.txt
-```
+`setup.bat` crea el entorno virtual e instala las dependencias automáticamente.
 
 ## Uso
 
 ```bash
-python run.py <supermercado> "<producto>"
+venv\Scripts\python run.py <supermercado> "<producto>"
 ```
 
-**Ejemplos:**
-
-```bash
-python run.py dia "crema de cacao"
-python run.py consum "yogur griego"
-```
-
-**Supermercados disponibles:** `dia`, `consum`
+**Supermercados disponibles:** `dia`, `consum`, `aldi`, `dispoch`, `bonpreu`, `lidl`, `mercadona`, `caprabo`, `bonarea`
 
 **Salida:**
 ```
-Buscando 'crema de cacao' en Dia...
-Producto:     Crema al cacao duo Dia Temptation 400 g
-Precio:       1,89 €
-Precio/unid.: (4,73 €/KILO)
+Buscando 'leche semidesnatada' en Mercadona...
+Producto:     Leche semidesnatada Hacendado - briks × 6
+Precio:       5.04
+Precio/unid.: 0.84 €/L
 ```
+
+## Técnica por supermercado
+
+Todos los scrapers usan `curl_cffi` con `impersonate="chrome120"` para evadir la detección de bots por TLS fingerprint. Cada scraper devuelve un dict con `name`, `description`, `price` y `price_per_kg`.
+
+| Supermercado | Método |
+|---|---|
+| **DIA** | GET SSR (Next.js). Productos embebidos en HTML; parseo con BeautifulSoup. |
+| **Consum** | API REST JSON interna (`/api/rest/V1.0/catalog/product?q=`). |
+| **ALDI** | API Algolia (`/1/indexes/*/queries`) con credenciales públicas embebidas en el HTML. |
+| **Dispoch** | GET SSR. Productos en HTML; parseo con BeautifulSoup + regex de precio. |
+| **BonPreu** | GET SSR. Página de búsqueda HTML; parseo con BeautifulSoup. |
+| **Lidl** | API interna JSON (`/api/grid/products?q=`). |
+| **Mercadona** | API pública de categorías (`/api/categories/{id}/`). Se puntúa cada subcategoría por solapamiento de keywords y se busca el mejor producto dentro de ella. |
+| **Caprabo** | GET SSR (capraboacasa.com). Productos embebidos como atributos `data-metrics` JSON en el HTML; parseo con regex + `json.loads`. |
+| **BonArea** | GET SSR (bonarea-online.com). Se obtiene el árbol de categorías vía POST a `/es/shop/ShoppingBody`, se puntúa la mejor categoría por keywords y se parsean los productos con BeautifulSoup desde la página de categoría. |

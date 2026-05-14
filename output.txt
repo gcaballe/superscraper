@@ -1,0 +1,9 @@
+﻿Homepage __next_f blocks: 24
+
+=== Block 15 len=10315 ===
+18:["$","section",null,{"className":"section-wrapper mx-auto section-container","data-slice-type":"please_product_slider","data-slice-variation":"default","children":["$","$L27",null,{"products":[{"id":"190532","description":"MANZANA GOLDEN MARLENE 4 UNIDADES 1 KG APROX.","price":{"regular":3.29,"discounted":0,"__typename":"PriceType"},"images":["190532.jpg"],"pum":"3,29Ç/Kilo","name":"Manzana golden de importaci¾n calibre 16/18.","brand":"Sin Marca","is_novelty":false,"on_sale":false,"on_promotion":false,"category":["","","Manzanas y Peras"],"is_eco":false,"isPrime":true,"is_seasonal":false,"delivery48h":false,"condis_brand":false,"promotion_text":"","recommendationId":"RID-6d-4647-83a6-1dbca973d63a-CID-6aa2c8","__typename":"PleaseProductsType"},{"id":"191132","
+
+
+=== Fetching category cat00090003 (Lacteos) ===
+Category page size: 90498, final URL: https://compraonline.condis.es/lacteos/c/cat00090003/es_ES
+Blocks: 12
